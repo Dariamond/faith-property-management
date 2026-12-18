@@ -1,0 +1,7 @@
+{
+  "task_id": "task-fix-all-gaps",
+  "task_description": "Fix all known gaps in the Faith Property Management International Next.js app: public contact form wired to submitInquiry, NextAuth-based upload route auth plus removal of legacy admin cookie auth, a shared requireAdmin() guard on all admin mutations, Paystack initialize/verify payment routes with a gracefully disabled payment form, USD currency defaults with a new Prisma migration and a full ₦/en-NG sweep, Chicago-consistent seed slugs, and a root README.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005"],
+  "blocked_reason": null
+}
