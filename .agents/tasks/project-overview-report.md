@@ -46,7 +46,7 @@ Models, in plain terms:
 
 `prisma/migrations/0_init/migration.sql` is a single baseline migration that creates exactly these 8 tables, the 11 enums above, the unique indexes (User.email, Property.slug, Payment.reference, NewsletterSubscriber.email) and the status/priority/listing/type indexes — i.e. the schema is fully migrated, no drift.
 
-`prisma/seed.ts` upserts: an ADMIN user `admin@faithpmi.com` (password from `ADMIN_PASSWORD` env), an OWNER `owner@faithpmi.com` / `OwnerPass123!`, a TENANT `tenant@faithpmi.com` / `TenantPass123!`, and 4 sample properties (duplex, apartment, land, office space) with `currency: "USD"`, Chicago-area locations and Unsplash images.
+`prisma/seed.ts` upserts: an ADMIN user `admin@faithpmi.com` (password from `ADMIN_PASSWORD` env), an OWNER `owner@faithpmi.com`, a TENANT `tenant@faithpmi.com` (both with the demo passwords defined in the seed file), and 4 sample properties (duplex, apartment, land, office space) with `currency: "USD"`, Chicago-area locations and Unsplash images.
 
 ## Public site (src/app)
 
