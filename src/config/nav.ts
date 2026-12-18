@@ -67,5 +67,5 @@ export const MAIN_NAV: NavItem[] = [
   { label: "Services", href: "/#services", children: SERVICE_LINKS },
   { label: "Portals", href: "/tenant-portal", children: PORTAL_LINKS },
   { label: "About Us", href: "/about" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Contact", href: "/contact" },
 ];

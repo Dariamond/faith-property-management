@@ -26,7 +26,7 @@ export function Header() {
           <Link href="/login" className="btn btn-outline hidden sm:inline-flex">
             <span className="text-gold"><Icon name="heart" className="inline h-3.5 w-3.5" /></span> Login / Register
           </Link>
-          <Link href="/#contact" className="btn btn-gold">
+          <Link href="/contact" className="btn btn-gold">
             List Your Property
           </Link>
           <button

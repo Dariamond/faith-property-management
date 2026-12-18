@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Close the inquiry dead end: the submitInquiry server action and the admin /admin/inquiries page exist but no public form calls them (contact CTAs are WhatsApp/mailto only). Add a /contact page plus a ContactForm client component following the repo's SiteShell page pattern and useTransition form pattern, and point navigation and the shared ContactCTA block at the new page. Independent of FEAT-002/003/004/005 (no shared files except Header.tsx nav hrefs and PaymentForm-adjacent files it never touches); runs first only because it is self-contained and leaves the app buildable.",
+  "status": "completed",
+  "steps": [
+    "Create src/components/forms/ContactForm.tsx as a \"use client\" component copying the structure of src/components/forms/RentalApplicationForm.tsx: useState submitted/error, useTransition, onSubmit builds FormData from e.currentTarget and awaits submitInquiry imported from \"@/app/actions\", sets submitted + scrolls to top on ok, shows res.message as the inline error otherwise.",
+    "Build the ContactForm markup with Label/TextInput/TextArea from \"./Field\" (no FormSection wrapper needed, or reuse FormSection titled \"Send us a message\"): name (TextInput, required, autoComplete=\"name\"), email (TextInput type email, required, autoComplete=\"email\"), phone (TextInput type tel, optional), subject (TextInput, optional), message (TextArea, required, min length not enforced client-side — the action validates required fields). These field names already match the Inquiry model consumed by submitInquiry.",
+    "Add a submitted state panel mirroring RentalApplicationForm's success card (Icon name=\"check\", heading \"Message received\", body \"Thank you. A member of our team will reach out soon.\", plus a \"Send another message\" reset button), the pending/disabled submit button (\"Sending…\" / \"Send Message\"), and the same error paragraph styling.",
+    "Create src/app/contact/page.tsx as a server component modeled on src/app/about/page.tsx: import Metadata, SiteShell, PageBanner, siteConfig and whatsappLink from \"@/config/site\"; export metadata { title: `Contact Us | ${siteConfig.shortName}` }; render SiteShell with PageBanner title \"Contact Us\", subtitle inviting visitors to send a message or reach the team directly, crumbs [{ label: \"Contact Us\" }].",
+    "Lay the page body out like /payments: a container-brand grid (lg:grid-cols-[1fr_1.1fr]) with a left column listing siteConfig.phoneDisplay, a mailto link to siteConfig.supportEmail, a WhatsApp anchor using whatsappLink(`Hello ${siteConfig.name}, I'd like to speak with an agent.`) with target=\"_blank\" rel=\"noopener noreferrer\", and siteConfig.location; the right column renders <ContactForm /> inside a section with py-[60px].",
+    "Edit src/config/nav.ts: change the Contact MAIN_NAV entry from { label: \"Contact\", href: \"/#contact\" } to href \"/contact\".",
+    "Edit src/components/Header.tsx: change the gold CTA Link href from \"/#contact\" to \"/contact\" (keep the \"List Your Property\" label).",
+    "Edit src/components/ContactCTA.tsx: add import Link from \"next/link\" and render, next to the existing WhatsApp anchor, a secondary Link href=\"/contact\" styled \"btn btn-outline whitespace-nowrap\" labeled \"Send a message\"; adjust the supporting copy to mention messaging as well as WhatsApp/email. This single edit wires every ContactCTA consumer (/about, /properties, /properties/[slug], /services/[slug], /services/social-services)."
+  ],
+  "acceptance_criteria": [
+    "The route /contact renders inside SiteShell with a working client form whose field names (name, email, phone, subject, message) match the Inquiry model and are consumed by the existing submitInquiry action.",
+    "Submitting the form without a database still shows the success panel with the \"received but not stored\" behavior, because submitInquiry returns the NO_DB ActionResult.",
+    "The site header nav, the header gold CTA and every ContactCTA block link to /contact.",
+    "`npm run build` succeeds and lists /contact among the rendered routes."
+  ],
+  "verification": [
+    "npx prisma validate",
+    "npm run lint",
+    "npm run build (must succeed and include the /contact route in the output)"
+  ],
+  "blocked_reason": null,
+  "findings": "Files touched: src/app/contact/page.tsx (new), src/components/forms/ContactForm.tsx (new), src/config/nav.ts, src/components/Header.tsx, src/components/ContactCTA.tsx. Verification: npx prisma validate passed; npm run build succeeded and lists /contact (static). Deviations/notes: (1) npm run lint exits 1 with 'ESLint: Converting circular structure to JSON' — reproduced identically on a clean HEAD via a stash/pop cycle, so it is a pre-existing environment issue (next lint deprecation + multiple lockfiles), not caused by this feature; next build's own lint/type pass completed despite printing the same message. (2) During static generation the build logs a pre-existing prisma:error 'column User.active does not exist in the current database' from an admin page DB fetch; it is non-fatal (build exit 0) and untouched by this feature. (3) .gitignore was already modified in the working tree by the user and was left uncommitted/unstaged apart from this feature's files. ContactForm wraps fields in FormSection titled 'Send us a message' with the message TextArea spanning both grid columns; phone field includes autoComplete='tel'."
+}
