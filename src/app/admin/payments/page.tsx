@@ -12,14 +12,14 @@ export default async function AdminPaymentsPage() {
     <div>
       <AdminPageHeader
         title="Payments"
-        subtitle="Payment records. Live Paystack processing connects in Phase 5."
+        subtitle="Payment records from online Paystack checkout."
       />
       {!isDbConfigured && <DbNotice />}
 
       {isDbConfigured && rows.length === 0 ? (
         <EmptyState>
-          No payments recorded yet. Once Paystack is connected (Phase 5), online payments
-          will appear here automatically.
+          No payments recorded yet. Once online payments are enabled with the Paystack
+          keys, completed checkout payments will appear here automatically.
         </EmptyState>
       ) : (
         <Card className="overflow-hidden">

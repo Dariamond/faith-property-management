@@ -1,5 +1,5 @@
 import { prisma, isDbConfigured } from "@/lib/prisma";
-import { AdminPageHeader, Card, DbNotice, EmptyState } from "@/components/admin/ui";
+import { AdminPageHeader, Card, DbNotice } from "@/components/admin/ui";
 import { changeUserRole, resetPassword, deleteUser, toggleActive } from "./actions";
 import Link from "next/link";
 

@@ -4,7 +4,6 @@ import { prisma, isDbConfigured } from "@/lib/prisma";
 import {
   MaintenanceCategory,
   MaintenancePriority,
-  PaymentType,
 } from "@prisma/client";
 
 export interface ActionResult {

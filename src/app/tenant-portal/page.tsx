@@ -30,15 +30,6 @@ export default async function TenantPortalPage() {
         take: 20,
       })
     : [];
-  const propertyIds = leases.map((l) => l.propertyId);
-  const maintenance = isDbConfigured && propertyIds.length
-    ? await prisma.maintenanceRequest.findMany({
-        where: { propertyId: { in: propertyIds } },
-        include: { property: true },
-        orderBy: { createdAt: "desc" },
-        take: 20,
-      }).catch(() => [])
-    : [];
 
   const activeLease = leases.find((l) => l.active) ?? leases[0];
 

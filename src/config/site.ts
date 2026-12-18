@@ -5,7 +5,7 @@
  * (header, footer, contact CTAs, and per-property "Contact on WhatsApp" links).
  *
  * WhatsApp number must be in international format WITHOUT the leading "+", spaces,
- * or dashes. Example: Nigeria +234 801 234 5678  ->  "2348012345678"
+ * or dashes. Example: US +1 (773) 397-2504  ->  "17733972504"
  */
 export const siteConfig = {
   name: 'Faith Property Management International LLC',
