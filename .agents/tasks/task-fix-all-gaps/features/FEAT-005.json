@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-005",
+  "type": "docs",
+  "description": "Author the missing root README covering setup, environment, seeded accounts and route map. Depends on FEAT-001 through FEAT-004 only so it can document the /contact route, the Paystack routes and the currency/USD state accurately; no code changes.",
+  "status": "completed",
+  "steps": [
+    "Create README.md at the repo root with sections: project overview (marketing + operations site for Faith Property Management International LLC, Chicago brokerage and property management), tech stack (Next.js 15 App Router + React 19 + TypeScript + Tailwind CSS 3, Prisma 6 on Supabase Postgres, Auth.js v5 credentials login with ADMIN/OWNER/TENANT/APPLICANT roles, Supabase Storage for property images, Paystack for online payments), and prerequisites (Node 18+, npm; a Supabase project when persistence and image uploads are wanted).",
+    "Add an environment-variable table documenting every variable in .env.example with its purpose: DATABASE_URL (Supabase transaction pooler, port 6543 — app runtime), DIRECT_URL (direct session URL, port 5432 — Prisma migrations), NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (server-only, never NEXT_PUBLIC), SUPABASE_STORAGE_BUCKET (default property-images), AUTH_SECRET (openssl rand -base64 32), NEXTAUTH_URL, ADMIN_PASSWORD and ADMIN_SESSION_SECRET marked legacy (ADMIN_PASSWORD still seeds the admin user during db:seed; ADMIN_SESSION_SECRET belonged to the removed cookie gate and is unused), and NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY / PAYSTACK_SECRET_KEY with the explicit note that online payments stay disabled until they are set — the payment form shows an \"online payments coming soon\" state without them. Copy .env.example to .env to configure; never commit real secrets.",
+    "Document local setup with the exact package.json scripts: npm install (runs prisma generate via postinstall), npm run dev (turbopack on http://localhost:3000), npm run db:migrate / db:deploy for migrations, npm run db:seed to load demo data, npm run db:studio, npm run lint, npm start, and npm run build as the build command.",
+    "List the three seeded demo accounts by email only — admin@faithpmi.com (ADMIN, password taken from ADMIN_PASSWORD at seed time), owner@faithpmi.com (OWNER), tenant@faithpmi.com (TENANT) — describing where each password comes from without ever printing password values, and link /login and /admin/login as the sign-in entry points.",
+    "Explain the graceful no-DB mode: without DATABASE_URL the site still builds and runs on static seed data from src/data, form submissions (application, maintenance, contact/inquiry, newsletter) are accepted with a 'not stored' message, and admin pages show a database notice.",
+    "Add a route overview: public pages (/, /about, /contact, /properties, /properties/[slug], /services/[slug], /services/social-services, /rental-application, /maintenance-request, /payments), auth (/login, /register, /post-login), portals (/tenant-portal, /owner-portal), admin back office (/admin plus properties, applications, maintenance, payments, inquiries, users), and API routes (/api/auth/[...nextauth], /api/admin/upload, /api/payments/paystack/initialize, /api/payments/paystack/callback).",
+    "Close with a short verification section stating there is no test framework: changes are verified with npx prisma validate, npm run lint and npm run build."
+  ],
+  "acceptance_criteria": [
+    "README.md exists at the repo root and mentions every variable name present in .env.example (DATABASE_URL, DIRECT_URL, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_STORAGE_BUCKET, AUTH_SECRET, NEXTAUTH_URL, ADMIN_PASSWORD, ADMIN_SESSION_SECRET, NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY, PAYSTACK_SECRET_KEY).",
+    "The README lists the three demo account emails, describes where their passwords come from, and prints no password or secret values.",
+    "The README documents the no-DB graceful mode, the route overview including /contact and the Paystack routes, the setup commands matching package.json, and the build command.",
+    "`npm run build` still succeeds after the README lands."
+  ],
+  "verification": [
+    "npm run lint",
+    "npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": "README.md created at the repo root covering overview, tech stack, prerequisites, an env-variable table naming all 11 .env.example variables (ADMIN_PASSWORD/ADMIN_SESSION_SECRET marked legacy, Paystack keys documented as required for online payments), package.json setup commands, the three seeded demo emails with password sources only (no values printed), the no-DB graceful mode, the full route map including /contact and /api/payments/paystack/*, and a verification section (prisma validate + lint + build, no test framework). Verification run from the repo root: npm run lint exited 0 (3 pre-existing unused-import warnings in src/app/actions.ts, src/app/admin/users/page.tsx, src/app/tenant-portal/page.tsx, untouched per scope); npm run build exited 0 with all routes listed including /contact and both Paystack routes. One pre-existing, out-of-scope issue observed during build static generation: prisma:error 'The column User.active does not exist in the current database' — the configured live Supabase DB has not had the migrations applied, so admin pages render their no-DB/error fallback at request time; the build still succeeds. No application code changed."
+}
