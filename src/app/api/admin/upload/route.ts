@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-auth";
+import { auth } from "../../../../../auth";
 import {
   STORAGE_BUCKET,
   ensureBucket,
@@ -18,8 +18,12 @@ const EXT_BY_MIME: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  if (!(await verifyAdminToken(req.cookies.get(ADMIN_COOKIE)?.value))) {
-    return NextResponse.json({ message: "Please sign in as admin to upload images." }, { status: 401 });
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json({ message: "Please sign in to upload images." }, { status: 401 });
+  }
+  if (session.user.role !== "ADMIN") {
+    return NextResponse.json({ message: "Admin access is required to upload images." }, { status: 403 });
   }
 
   if (!isStorageConfigured) {

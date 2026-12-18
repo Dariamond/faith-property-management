@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma, isDbConfigured } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin-guard";
 import { Listing, PropertyType, PropertyStatus } from "@prisma/client";
 
 function slugify(input: string): string {
@@ -44,6 +45,7 @@ function parseForm(data: FormData) {
 }
 
 export async function createProperty(formData: FormData): Promise<void> {
+  await requireAdmin();
   if (!isDbConfigured) redirect("/admin/properties?error=nodb");
 
   const parsed = parseForm(formData);
@@ -65,6 +67,7 @@ export async function createProperty(formData: FormData): Promise<void> {
 }
 
 export async function updateProperty(id: string, formData: FormData): Promise<void> {
+  await requireAdmin();
   if (!isDbConfigured) redirect("/admin/properties?error=nodb");
 
   const parsed = parseForm(formData);
@@ -81,6 +84,7 @@ export async function updateProperty(id: string, formData: FormData): Promise<vo
 }
 
 export async function deleteProperty(id: string): Promise<void> {
+  await requireAdmin();
   if (!isDbConfigured) redirect("/admin/properties?error=nodb");
 
   await prisma.property.delete({ where: { id } });

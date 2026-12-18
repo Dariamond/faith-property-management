@@ -4,13 +4,8 @@ import { revalidatePath } from "next/cache";
 import { prisma, isDbConfigured } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
-import { auth } from "../../../../auth";
+import { requireAdmin } from "@/lib/admin-guard";
 import { redirect } from "next/navigation";
-
-async function requireAdmin() {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") redirect("/login");
-}
 
 export async function createUser(formData: FormData): Promise<void> {
   await requireAdmin();

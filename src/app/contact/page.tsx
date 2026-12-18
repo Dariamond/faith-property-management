@@ -24,10 +24,10 @@ export default function ContactPage() {
           <div>
             <div className="kicker">Get in Touch</div>
             <h2 className="mt-2 text-[28px] font-black tracking-[-0.5px]">
-              We're here to help
+              We&apos;re here to help
             </h2>
             <p className="mt-3 text-[15px] text-muted">
-              Whether you're listing a property, applying to rent or just have a
+              Whether you&apos;re listing a property, applying to rent or just have a
               question, send us a message and a member of our team will respond.
             </p>
 

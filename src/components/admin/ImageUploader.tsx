@@ -71,7 +71,9 @@ export function ImageUploader({ initial = [] }: { initial?: string[] }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef(items);
-  itemsRef.current = items;
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
   const queue = useRef<{ id: string; file: File }[]>([]);
   const active = useRef(0);
 
@@ -105,10 +107,9 @@ export function ImageUploader({ initial = [] }: { initial?: string[] }) {
     btn.setAttribute("aria-busy", String(busy));
     btn.classList.toggle("opacity-60", busy);
     btn.classList.toggle("cursor-not-allowed", busy);
-    if (!busy) setNotice(null);
   }, [busy]);
 
-  const pump = useCallback(() => {
+  const pump = () => {
     while (active.current < CONCURRENCY && queue.current.length > 0) {
       const job = queue.current.shift()!;
       active.current++;
@@ -126,14 +127,14 @@ export function ImageUploader({ initial = [] }: { initial?: string[] }) {
           });
         } finally {
           active.current--;
+          if (active.current === 0 && queue.current.length === 0) setNotice(null);
           pump();
         }
       })();
     }
-  }, [patch]);
+  };
 
-  const addFiles = useCallback(
-    (list: FileList | File[]) => {
+  const addFiles = (list: FileList | File[]) => {
       const files = Array.from(list);
       if (files.length === 0) return;
       const room = MAX_IMAGES - itemsRef.current.length;
@@ -161,9 +162,7 @@ export function ImageUploader({ initial = [] }: { initial?: string[] }) {
         setItems((prev) => [...prev, ...accepted]);
         pump();
       }
-    },
-    [pump],
-  );
+  };
 
   // Revoke local previews on unmount.
   useEffect(
