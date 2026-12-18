@@ -1,4 +1,5 @@
 import { prisma, isDbConfigured } from "@/lib/prisma";
+import { formatCurrency } from "@/lib/format";
 import { AdminPageHeader, Card, EmptyState, DbNotice } from "@/components/admin/ui";
 import { PaymentStatusControl } from "@/components/admin/StatusControls";
 
@@ -28,7 +29,7 @@ export default async function AdminPaymentsPage() {
                 <tr>
                   <th className="px-4 py-3">Payer</th>
                   <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Amount ($)</th>
+                  <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Reference</th>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Status</th>
@@ -43,7 +44,7 @@ export default async function AdminPaymentsPage() {
                       <span className="text-[12px] font-normal text-muted">{p.payerEmail}</span>
                     </td>
                     <td className="px-4 py-3 text-muted">{p.type.replace(/_/g, " ")}</td>
-                    <td className="px-4 py-3">{new Intl.NumberFormat("en-NG").format(Number(p.amount))}</td>
+                    <td className="px-4 py-3">{formatCurrency(Number(p.amount), p.currency)}</td>
                     <td className="px-4 py-3 text-muted">{p.reference ?? "—"}</td>
                     <td className="px-4 py-3 text-muted">{p.createdAt.toLocaleDateString()}</td>
                     <td className="px-4 py-3">

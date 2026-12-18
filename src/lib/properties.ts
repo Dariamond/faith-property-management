@@ -1,4 +1,5 @@
 import { prisma, isDbConfigured } from "@/lib/prisma";
+import { formatCurrency } from "@/lib/format";
 import { properties as seedProperties, type Property as SeedProperty } from "@/data/properties";
 
 /**
@@ -39,9 +40,8 @@ const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=80";
 
 function formatPrice(amount: number, currency: string, period?: string | null): string {
-  const n = new Intl.NumberFormat("en-US").format(amount);
-  const symbol = currency === "USD" ? "$" : `${currency} `;
-  return period ? `${symbol}${n} /${period}` : `${symbol}${n}`;
+  const formatted = formatCurrency(amount, currency);
+  return period ? `${formatted} /${period}` : formatted;
 }
 
 function fromSeed(p: SeedProperty): PropertyView {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma, isDbConfigured } from "@/lib/prisma";
+import { formatCurrency } from "@/lib/format";
 import Icon from "@/components/Icon";
 import { AdminPageHeader, Card, EmptyState, DbNotice, Badge } from "@/components/admin/ui";
 import { DeletePropertyButton } from "@/components/admin/DeletePropertyButton";
@@ -44,7 +45,7 @@ export default async function AdminPropertiesPage() {
                 <tr>
                   <th className="px-4 py-3">Title</th>
                   <th className="px-4 py-3">Location</th>
-                  <th className="px-4 py-3">Price (₦)</th>
+                  <th className="px-4 py-3">Price</th>
                   <th className="px-4 py-3">Listing</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Featured</th>
@@ -57,7 +58,7 @@ export default async function AdminPropertiesPage() {
                     <td className="px-4 py-3 font-semibold">{p.title}</td>
                     <td className="px-4 py-3 text-muted">{p.location}</td>
                     <td className="px-4 py-3">
-                      {new Intl.NumberFormat("en-NG").format(Number(p.priceAmount))}
+                      {formatCurrency(Number(p.priceAmount), p.currency)}
                       {p.pricePeriod ? `/${p.pricePeriod}` : ""}
                     </td>
                     <td className="px-4 py-3 text-muted">{p.listing.replace(/_/g, " ")}</td>

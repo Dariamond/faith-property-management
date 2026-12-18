@@ -1,6 +1,7 @@
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import { prisma, isDbConfigured } from "@/lib/prisma";
+import { formatCurrency } from "@/lib/format";
 import { SiteShell } from "@/components/SiteShell";
 import { PageBanner } from "@/components/PageBanner";
 import Link from "next/link";
@@ -43,6 +44,7 @@ export default async function OwnerPortalPage() {
   const totalIncome = payments
     .filter((p) => p.status === "PAID")
     .reduce((sum, p) => sum + Number(p.amount), 0);
+  const incomeCurrency = payments.find((p) => p.status === "PAID")?.currency ?? "USD";
 
   return (
     <SiteShell>
@@ -66,7 +68,7 @@ export default async function OwnerPortalPage() {
             <Stat label="Properties" value={properties.length} />
             <Stat label="Active leases" value={leases.filter((l) => l.active).length} />
             <Stat label="Open maintenance" value={maintenance.filter((m) => m.status === "OPEN" || m.status === "IN_PROGRESS").length} />
-            <Stat label="Income (paid)" value={`$${totalIncome.toLocaleString("en-US")}`} />
+            <Stat label="Income (paid)" value={formatCurrency(totalIncome, incomeCurrency)} />
           </div>
 
           <Card title="My properties">
@@ -78,7 +80,7 @@ export default async function OwnerPortalPage() {
                   <li key={p.id} className="py-3">
                     <div className="font-semibold">{p.title}</div>
                     <div className="text-[13px] text-muted">
-                      {p.location} · {p.status} · ${Number(p.priceAmount).toLocaleString("en-US")}
+                      {p.location} · {p.status} · {formatCurrency(Number(p.priceAmount), p.currency)}
                     </div>
                   </li>
                 ))}
@@ -95,7 +97,7 @@ export default async function OwnerPortalPage() {
                   <li key={l.id} className="py-3">
                     <div className="font-semibold">{l.tenant.name ?? l.tenant.email}</div>
                     <div className="text-[13px] text-muted">
-                      {l.property.title} · {l.active ? "Active" : "Inactive"} · ${Number(l.rentAmount).toLocaleString("en-US")}/{l.rentPeriod}
+                      {l.property.title} · {l.active ? "Active" : "Inactive"} · {formatCurrency(Number(l.rentAmount), l.property.currency)}/{l.rentPeriod}
                     </div>
                   </li>
                 ))}
@@ -131,7 +133,7 @@ export default async function OwnerPortalPage() {
                       <div className="font-semibold">{p.payerName}</div>
                       <div className="text-[13px] text-muted">{p.type} · {p.status}</div>
                     </div>
-                    <div className="font-semibold">${Number(p.amount).toLocaleString("en-US")}</div>
+                    <div className="font-semibold">{formatCurrency(Number(p.amount), p.currency)}</div>
                   </li>
                 ))}
               </ul>

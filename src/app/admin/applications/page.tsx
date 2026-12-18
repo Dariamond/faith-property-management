@@ -1,4 +1,5 @@
 import { prisma, isDbConfigured } from "@/lib/prisma";
+import { formatCurrency } from "@/lib/format";
 import { AdminPageHeader, Card, EmptyState, DbNotice } from "@/components/admin/ui";
 import { ApplicationStatusControl } from "@/components/admin/StatusControls";
 
@@ -39,7 +40,7 @@ export default async function AdminApplicationsPage() {
                     </td>
                     <td className="px-4 py-3 text-muted">{a.propertyOfInterest ?? "—"}</td>
                     <td className="px-4 py-3">
-                      {a.monthlyIncome ? new Intl.NumberFormat("en-NG").format(Number(a.monthlyIncome)) : "—"}
+                      {a.monthlyIncome ? formatCurrency(Number(a.monthlyIncome)) : "—"}
                     </td>
                     <td className="px-4 py-3 text-muted">{a.createdAt.toLocaleDateString()}</td>
                     <td className="px-4 py-3">

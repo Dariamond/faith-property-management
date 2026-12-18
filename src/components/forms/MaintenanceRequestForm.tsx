@@ -64,7 +64,7 @@ export function MaintenanceRequestForm() {
         </div>
         <div>
           <Label htmlFor="unit" required>Property / unit</Label>
-          <TextInput id="unit" name="unit" required placeholder="e.g. Flat 2, Palm Court, Lekki" />
+          <TextInput id="unit" name="unit" required placeholder="e.g. Apt 2, Palm Court, Chicago" />
         </div>
       </FormSection>
 

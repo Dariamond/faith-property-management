@@ -1,6 +1,7 @@
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import { prisma, isDbConfigured } from "@/lib/prisma";
+import { formatCurrency } from "@/lib/format";
 import { SiteShell } from "@/components/SiteShell";
 import { PageBanner } from "@/components/PageBanner";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export default async function TenantPortalPage() {
                 <div className="font-semibold">{activeLease.property.title}</div>
                 <div className="text-muted">{activeLease.property.location}</div>
                 <div className="mt-2">
-                  ${Number(activeLease.rentAmount).toLocaleString("en-US")}/{activeLease.rentPeriod} ·{" "}
+                  {formatCurrency(Number(activeLease.rentAmount), activeLease.property.currency)}/{activeLease.rentPeriod} ·{" "}
                   {activeLease.startDate.toLocaleDateString()} –{" "}
                   {activeLease.endDate ? activeLease.endDate.toLocaleDateString() : "ongoing"}
                 </div>
@@ -86,7 +87,7 @@ export default async function TenantPortalPage() {
                       <div className="font-semibold">{p.type}</div>
                       <div className="text-[13px] text-muted">{p.status} · {p.createdAt.toLocaleDateString()}</div>
                     </div>
-                    <div className="font-semibold">${Number(p.amount).toLocaleString("en-US")}</div>
+                    <div className="font-semibold">{formatCurrency(Number(p.amount), p.currency)}</div>
                   </li>
                 ))}
               </ul>

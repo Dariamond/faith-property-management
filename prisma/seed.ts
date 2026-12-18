@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 
 const sampleProperties = [
   {
-    slug: "lekki-4bed-duplex",
+    slug: "bronzeville-duplex",
     title: "4 Bedroom Detached Duplex",
     priceAmount: 485_000,
     pricePeriod: null as string | null,
@@ -23,7 +23,7 @@ const sampleProperties = [
       "A spacious 4 bedroom detached duplex in a serviced estate, with modern finishes, ample parking and 24/7 security.",
   },
   {
-    slug: "vi-3bed-apartment",
+    slug: "hyde-park-apartment",
     title: "3 Bedroom Luxury Apartment",
     priceAmount: 320_000,
     pricePeriod: null,
@@ -38,10 +38,10 @@ const sampleProperties = [
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
     ],
     description:
-      "An elegant 3 bedroom apartment with premium fittings, fitted kitchen and a prime Victoria Island address.",
+      "An elegant 3 bedroom apartment with premium fittings, fitted kitchen and a prime River North address.",
   },
   {
-    slug: "ibeju-residential-land",
+    slug: "south-shore-land",
     title: "Residential Development Land",
     priceAmount: 85_000,
     pricePeriod: null,
@@ -59,7 +59,7 @@ const sampleProperties = [
       "Prime 500 sqm residential plot in a fast-developing corridor, with clean title and great appreciation potential.",
   },
   {
-    slug: "abuja-office-space",
+    slug: "loop-office-space",
     title: "Premium Office Space",
     priceAmount: 36_000,
     pricePeriod: "year",
@@ -110,6 +110,13 @@ async function main() {
   console.log(`✓ Tenant user ready: ${tenantEmail} / TenantPass123!`);
 
   // Properties
+  await prisma.property.deleteMany({
+    where: {
+      slug: {
+        in: ["lekki-4bed-duplex", "vi-3bed-apartment", "ibeju-residential-land", "abuja-office-space"],
+      },
+    },
+  });
   for (const p of sampleProperties) {
     await prisma.property.upsert({
       where: { slug: p.slug },

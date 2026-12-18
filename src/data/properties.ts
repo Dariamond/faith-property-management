@@ -21,7 +21,7 @@ export interface Property {
  */
 export const properties: Property[] = [
   {
-    id: "lekki-4bed-duplex",
+    id: "bronzeville-duplex",
     title: "4 Bedroom Detached Duplex",
     price: "$485,000",
     location: "Lincoln Park, Chicago",
@@ -34,7 +34,7 @@ export const properties: Property[] = [
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85",
   },
   {
-    id: "vi-3bed-apartment",
+    id: "hyde-park-apartment",
     title: "3 Bedroom Luxury Apartment",
     price: "$320,000",
     location: "River North, Chicago",
@@ -47,7 +47,7 @@ export const properties: Property[] = [
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
   },
   {
-    id: "ibeju-residential-land",
+    id: "south-shore-land",
     title: "Residential Development Land",
     price: "$85,000",
     location: "Naperville, IL",
@@ -58,7 +58,7 @@ export const properties: Property[] = [
       "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85",
   },
   {
-    id: "abuja-office-space",
+    id: "loop-office-space",
     title: "Premium Office Space",
     price: "$36,000 /year",
     location: "The Loop, Chicago",

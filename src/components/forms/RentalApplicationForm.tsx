@@ -127,7 +127,7 @@ export function RentalApplicationForm() {
           <TextInput
             id="property"
             name="property"
-            placeholder="e.g. 3 Bedroom Apartment, Victoria Island"
+            placeholder="e.g. 3 Bedroom Apartment, River North"
           />
         </div>
         <div className="sm:col-span-2">

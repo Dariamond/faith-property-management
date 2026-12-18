@@ -57,7 +57,7 @@ export function PropertyForm({
         <h2 className="mb-4 text-[15px] font-black text-navy">Pricing & type</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <Label htmlFor="priceAmount" required>Price (₦)</Label>
+            <Label htmlFor="priceAmount" required>Price ($)</Label>
             <TextInput id="priceAmount" name="priceAmount" type="number" min={0} required defaultValue={values.priceAmount ?? ""} />
           </div>
           <div>
