@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminSidebar, AdminMobileHeader } from "@/components/admin/AdminSidebar";
 
 export const metadata = {
   title: "Admin — Faith Property Management",
@@ -21,9 +21,14 @@ export default async function AdminLayout({
 
   return (
     <div className="flex min-h-screen bg-mist text-ink">
+      {/* Desktop sidebar */}
       <AdminSidebar />
-      <div className="flex-1 overflow-x-hidden">
-        <main className="mx-auto w-full max-w-[1200px] px-5 py-8">{children}</main>
+      <div className="flex flex-1 flex-col overflow-x-hidden">
+        {/* Mobile top bar + drawer */}
+        <AdminMobileHeader />
+        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:px-5 md:py-8">
+          {children}
+        </main>
       </div>
     </div>
   );
