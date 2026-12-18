@@ -16,7 +16,13 @@ const POINTS = [
   { icon: "receipt", title: "Tracked", desc: "Every payment is recorded in your tenant history." },
 ];
 
-export default function PaymentsPage() {
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status } = await searchParams;
+
   return (
     <SiteShell>
       <PageBanner
@@ -52,7 +58,32 @@ export default function PaymentsPage() {
             </div>
           </div>
 
-          <PaymentForm />
+          <div>
+            {status === "success" && (
+              <div className="mb-6 flex items-start gap-3 rounded-brand border border-[#d6efe0] bg-[#eefaf3] p-4">
+                <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#2cbf70] text-white">
+                  <Icon name="check" className="h-5 w-5" />
+                </span>
+                <div>
+                  <strong className="text-[14px]">Payment successful</strong>
+                  <p className="text-[13px] text-muted">
+                    Your payment was confirmed and a receipt has been sent to your email.
+                  </p>
+                </div>
+              </div>
+            )}
+            {status === "failed" && (
+              <div className="mb-6 rounded-brand border border-[#f1c7cf] bg-[#fdeef0] p-4">
+                <strong className="text-[14px] text-[#b02a3d]">Payment not completed</strong>
+                <p className="text-[13px] text-muted">
+                  The payment was cancelled or could not be verified. No payment was taken —
+                  please try again.
+                </p>
+              </div>
+            )}
+
+            <PaymentForm enabled={Boolean(process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY)} />
+          </div>
         </div>
       </section>
     </SiteShell>
