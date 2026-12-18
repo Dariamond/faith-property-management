@@ -1,0 +1,72 @@
+
+> faith-property-management@0.1.0 dev
+> next dev --turbopack
+
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of C:\Users\HP\package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * C:\Users\HP\Desktop\real estate\package-lock.json
+
+   ▲ Next.js 15.5.28 (Turbopack)
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.56.1:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ○ Compiling middleware ...
+ ✓ Compiled middleware in 808ms
+ ✓ Ready in 5.8s
+ ○ Compiling / ...
+ ✓ Compiled / in 10.9s
+ GET / 200 in 12654ms
+ ○ Compiling /services/social-services ...
+ ✓ Compiled /services/social-services in 804ms
+ GET /services/social-services 200 in 1285ms
+ ○ Compiling /services/[slug] ...
+ ✓ Compiled /services/[slug] in 989ms
+ GET /services/foreclosure 200 in 2534ms
+ GET /services/rent-to-own 200 in 370ms
+ GET /services/property-management 200 in 833ms
+ GET / 200 in 575ms
+ GET /services/foreclosure 200 in 569ms
+ GET /services/property-management 200 in 1444ms
+ GET /services/rent-to-own 200 in 507ms
+ GET /services/social-services 200 in 654ms
+ GET /services/social-services 200 in 1179ms
+ GET / 200 in 2275ms
+ GET /services/social-services 200 in 720ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 860ms
+ GET /login 200 in 1350ms
+ GET /login 200 in 497ms
+ GET /services/social-services 200 in 849ms
+ GET / 200 in 1204ms
+ ○ Compiling /admin/login ...
+ GET / 200 in 2414ms
+ ✓ Compiled in 3.8s
+ GET / 200 in 1107ms
+ ✓ Compiled /admin/login in 4.4s
+ GET /admin/login 200 in 5881ms
+ ○ Compiling /admin ...
+ ✓ Compiled /admin in 700ms
+ GET /admin 200 in 1447ms
+ POST /admin/login 303 in 1900ms
+ ○ Compiling /admin/properties ...
+ ✓ Compiled /admin/properties in 1600ms
+ GET /admin/properties 200 in 2121ms
+ GET /admin 200 in 442ms
+ GET / 200 in 9694ms
+ ○ Compiling /admin/payments ...
+ ✓ Compiled /admin/payments in 799ms
+ GET /admin/payments 200 in 1106ms
+ GET /admin/payments 200 in 389ms
+ GET /admin/payments 200 in 1399ms
+ GET /admin/payments 200 in 496ms
+ GET / 200 in 396ms
+ GET /admin 200 in 362ms
+ GET / 200 in 817ms
+ ○ Compiling /properties ...
+ ✓ Compiled /properties in 570ms
+ GET /properties 200 in 843ms

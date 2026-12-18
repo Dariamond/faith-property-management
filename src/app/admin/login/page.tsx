@@ -1,0 +1,21 @@
+import { Logo } from "@/components/Logo";
+import { LoginForm } from "@/components/forms/LoginForm";
+
+export const metadata = {
+  title: "Admin Login — Faith Property Management",
+};
+
+export default function AdminLoginPage() {
+  return (
+    <main className="grid min-h-screen place-items-center bg-navy px-5 text-white">
+      <div className="w-full max-w-[420px] rounded-brand bg-white p-8 text-ink shadow-brand">
+        <Logo className="!text-ink [&_small]:!text-muted" />
+        <h1 className="mt-6 text-2xl font-black">Admin sign in</h1>
+        <p className="mt-1 text-sm text-muted">
+          Sign in with your admin account.
+        </p>
+        <LoginForm />
+      </div>
+    </main>
+  );
+}

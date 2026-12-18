@@ -1,0 +1,254 @@
+// Faith Property Management International — data model
+// Database: Supabase Postgres. See .env.example for connection setup.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  ADMIN
+  OWNER
+  TENANT
+  APPLICANT
+}
+
+enum Listing {
+  FOR_SALE
+  FOR_RENT
+  RENT_TO_OWN
+}
+
+enum PropertyType {
+  HOUSE
+  APARTMENT
+  LAND
+  COMMERCIAL
+}
+
+enum PropertyStatus {
+  DRAFT
+  AVAILABLE
+  UNDER_OFFER
+  SOLD
+  RENTED
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  APPROVED
+  REJECTED
+}
+
+enum MaintenanceCategory {
+  PLUMBING
+  ELECTRICAL
+  APPLIANCES
+  HVAC
+  STRUCTURAL
+  PEST_CONTROL
+  OTHER
+}
+
+enum MaintenancePriority {
+  LOW
+  NORMAL
+  HIGH
+  EMERGENCY
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum PaymentType {
+  RENT
+  DEPOSIT
+  SERVICE_CHARGE
+  APPLICATION_FEE
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+// ---------- Models ----------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  phone        String?
+  passwordHash String?
+  role         Role     @default(APPLICANT)
+  active Boolean @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedProperties Property[] @relation("OwnerProperties")
+  leasesAsTenant  Lease[]    @relation("TenantLeases")
+  payments        Payment[]
+}
+
+model Property {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  title         String
+  description   String?
+  priceAmount   Decimal        @db.Decimal(14, 2)
+  pricePeriod   String? // e.g. "year", "month" for rentals; null for sale
+  currency      String         @default("NGN")
+  listing       Listing        @default(FOR_SALE)
+  type          PropertyType   @default(HOUSE)
+  status        PropertyStatus @default(AVAILABLE)
+  featured      Boolean        @default(false)
+  beds          Int?
+  baths         Int?
+  area          String? // e.g. "350 sqm"
+  location      String
+  address       String?
+  images        String[] // image URLs
+  ownerWhatsapp String? // per-property WhatsApp contact override
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  owner   User?   @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: SetNull)
+  ownerId String?
+
+  leases       Lease[]
+  applications RentalApplication[]
+  maintenance  MaintenanceRequest[]
+  payments     Payment[]
+
+  @@index([listing])
+  @@index([type])
+  @@index([status])
+  @@index([featured])
+}
+
+model Lease {
+  id         String    @id @default(cuid())
+  property   Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId String
+  tenant     User      @relation("TenantLeases", fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId   String
+  startDate  DateTime
+  endDate    DateTime?
+  rentAmount Decimal   @db.Decimal(14, 2)
+  rentPeriod String    @default("month")
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model RentalApplication {
+  id             String            @id @default(cuid())
+  firstName      String
+  lastName       String
+  email          String
+  phone          String
+  dob            DateTime?
+  occupants      Int?
+  employer       String?
+  jobTitle       String?
+  monthlyIncome  Decimal?          @db.Decimal(14, 2)
+  employmentType String?
+  currentAddress String?
+  rentOrOwn      String?
+  moveInDate     DateTime?
+  propertyOfInterest String?
+  notes          String?
+  status         ApplicationStatus @default(PENDING)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  propertyId String?
+
+  @@index([status])
+}
+
+model MaintenanceRequest {
+  id          String              @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  unit        String
+  category    MaintenanceCategory @default(OTHER)
+  priority    MaintenancePriority @default(NORMAL)
+  description String
+  photoUrl    String?
+  entryPermission Boolean         @default(false)
+  status      MaintenanceStatus   @default(OPEN)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  propertyId String?
+
+  @@index([status])
+  @@index([priority])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  payerName String
+  payerEmail String
+  type      PaymentType   @default(RENT)
+  amount    Decimal       @db.Decimal(14, 2)
+  currency  String        @default("NGN")
+  reference String?       @unique
+  status    PaymentStatus @default(PENDING)
+  provider  String? // e.g. "paystack"
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId     String?
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  propertyId String?
+
+  @@index([status])
+  @@index([type])
+}
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  status    InquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
