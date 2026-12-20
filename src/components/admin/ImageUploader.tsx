@@ -51,7 +51,11 @@ async function compress(file: File): Promise<File> {
 async function uploadOne(file: File): Promise<string> {
   const body = new FormData();
   body.append("file", file);
-  const res = await fetch("/api/admin/upload", { method: "POST", body });
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    body,
+    credentials: "include",
+  });
   let data: { url?: string; message?: string } = {};
   try {
     data = await res.json();
