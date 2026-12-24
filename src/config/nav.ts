@@ -26,11 +26,6 @@ export const SERVICE_LINKS: NavChild[] = [
     href: "/services/property-management",
     desc: "Full-service management for property owners.",
   },
-  {
-    label: "Social Services",
-    href: "/services/social-services",
-    desc: "School supplies and essential goods for communities in need.",
-  },
 ];
 
 export const PORTAL_LINKS: NavChild[] = [

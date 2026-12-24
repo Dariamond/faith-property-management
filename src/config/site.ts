@@ -15,10 +15,10 @@ export const siteConfig = {
   description:
     'Faith Property Management International LLC — real estate brokerage, property management, foreclosure and short sale resources, and commercial real estate practice, through a referral-based model.',
 
-  // WhatsApp +1 (773) 397-2504 -> international format without "+", spaces or dashes
-  whatsappNumber: '17733972504',
+  // WhatsApp +1 (773) 272-8800 -> international format without "+", spaces or dashes
+  whatsappNumber: '17732728800',
   supportEmail: 'richard.edwards@faithpropertymanagement.online',
-  phoneDisplay: '+1 (773) 397-2504',
+  phoneDisplay: '+1 (773) 272-8800',
   // TODO: confirm the real business address/location with the client
 
   location: 'Chicago, Illinois',

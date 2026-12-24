@@ -20,12 +20,6 @@ const SERVICES = [
     href: "/services/property-management",
     desc: "Full-service management for owners — tenants, rent collection, maintenance and reporting handled for you.",
   },
-  {
-    icon: "handshake",
-    title: "Social Services",
-    href: "/services/social-services",
-    desc: "Providing school supplies and non-perishable goods to communities in Africa, India and the Caribbean.",
-  },
 ];
 
 export function Services() {
