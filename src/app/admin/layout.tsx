@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { AdminSidebar, AdminMobileHeader } from "@/components/admin/AdminSidebar";
-import { refreshAdminSession } from "@/app/admin/login/actions";
 
 export const metadata = {
   title: "Admin — Faith Property Management",
@@ -19,9 +18,6 @@ export default async function AdminLayout({
   if (isLoginRoute) {
     return <>{children}</>;
   }
-
-  // Reset the idle clock on every admin page navigation.
-  await refreshAdminSession();
 
   return (
     <div className="flex min-h-screen bg-mist text-ink">
