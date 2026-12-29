@@ -1,5 +1,5 @@
 import { Logo } from "@/components/Logo";
-import { LoginForm } from "@/components/forms/LoginForm";
+import { AdminLoginForm } from "./AdminLoginForm";
 
 export const metadata = {
   title: "Admin Login — Faith Property Management",
@@ -14,7 +14,7 @@ export default function AdminLoginPage() {
         <p className="mt-1 text-sm text-muted">
           Enter your admin email and password to continue.
         </p>
-        <LoginForm redirectTo="/admin" />
+        <AdminLoginForm />
       </div>
     </main>
   );
