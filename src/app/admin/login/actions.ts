@@ -5,11 +5,22 @@ import { redirect } from "next/navigation";
 import { prisma, isDbConfigured } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
-const ADMIN_COOKIE = "fpm_admin_v2";
-const COOKIE_MAX_AGE = 7 * 24 * 60 * 60; // 7 days
+export const ADMIN_COOKIE = "fpm_admin_v2";
+
+/**
+ * Session idle timeout: 2 hours.
+ * The cookie itself is session-only (no maxAge), so the browser discards it
+ * when all tabs are closed. On top of that we enforce a 2-hour idle limit so
+ * a tab left open in the background also expires.
+ */
+const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
 function secret(): string {
-  return process.env.ADMIN_SESSION_SECRET || process.env.AUTH_SECRET || "fallback-dev-secret-change-me";
+  return (
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.AUTH_SECRET ||
+    "fallback-dev-secret-change-me"
+  );
 }
 
 async function hmacSign(message: string): Promise<string> {
@@ -27,7 +38,8 @@ async function hmacSign(message: string): Promise<string> {
     .join("");
 }
 
-export async function createAdminToken(): Promise<string> {
+/** Token format: "<issued_ms>.<hmac>" */
+async function createAdminToken(): Promise<string> {
   const issued = Date.now().toString();
   const sig = await hmacSign(issued);
   return `${issued}.${sig}`;
@@ -43,7 +55,7 @@ export async function verifyAdminToken(token: string | undefined): Promise<boole
   for (let i = 0; i < sig.length; i++) diff |= sig.charCodeAt(i) ^ expected.charCodeAt(i);
   if (diff !== 0) return false;
   const age = Date.now() - Number(issued);
-  return age >= 0 && age < COOKIE_MAX_AGE * 1000;
+  return age >= 0 && age < IDLE_TIMEOUT_MS;
 }
 
 export async function adminLoginAction(
@@ -57,9 +69,8 @@ export async function adminLoginAction(
     return { error: "Please enter your email and password." };
   }
 
-  // Look up the user directly — no Auth.js dependency on this path.
   if (!isDbConfigured) {
-    return { error: "Database not configured. Add DATABASE_URL to your environment variables." };
+    return { error: "Database not configured." };
   }
 
   let user;
@@ -79,7 +90,6 @@ export async function adminLoginAction(
     return { error: "Incorrect email or password." };
   }
 
-  // Set a signed session cookie — no Auth.js, no NEXTAUTH_URL, no AUTH_SECRET required.
   const token = await createAdminToken();
   const store = await cookies();
   store.set(ADMIN_COOKIE, token, {
@@ -87,14 +97,86 @@ export async function adminLoginAction(
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: COOKIE_MAX_AGE,
+    // No maxAge → session cookie. Browser deletes it when all tabs close.
   });
 
   redirect("/admin");
+}
+
+/** Refreshes the token timestamp on each admin page load — resets the idle clock. */
+export async function refreshAdminSession(): Promise<void> {
+  const store = await cookies();
+  const existing = store.get(ADMIN_COOKIE)?.value;
+  if (!existing || !(await verifyAdminToken(existing))) return;
+  const token = await createAdminToken();
+  store.set(ADMIN_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
 }
 
 export async function adminLogoutAction(): Promise<void> {
   const store = await cookies();
   store.delete(ADMIN_COOKIE);
   redirect("/admin/login");
+}
+
+// ── Password change ──────────────────────────────────────────────────────────
+
+export async function changeAdminPassword(
+  _prev: { error?: string; success?: boolean } | undefined,
+  formData: FormData,
+): Promise<{ error?: string; success?: boolean }> {
+  const store = await cookies();
+  const token = store.get(ADMIN_COOKIE)?.value;
+  if (!(await verifyAdminToken(token))) {
+    return { error: "Session expired. Please sign in again." };
+  }
+
+  const current = String(formData.get("current") ?? "");
+  const next = String(formData.get("next") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  if (!current || !next || !confirm) {
+    return { error: "All three fields are required." };
+  }
+  if (next.length < 10) {
+    return { error: "New password must be at least 10 characters." };
+  }
+  if (next !== confirm) {
+    return { error: "New password and confirmation do not match." };
+  }
+  if (!isDbConfigured) {
+    return { error: "Database not configured." };
+  }
+
+  let user;
+  try {
+    user = await prisma.user.findUnique({ where: { email: "admin@faithpmi.com" } });
+  } catch {
+    return { error: "Could not reach the database. Please try again." };
+  }
+
+  if (!user || !user.passwordHash) {
+    return { error: "Admin user not found." };
+  }
+
+  const currentOk = await bcrypt.compare(current, user.passwordHash);
+  if (!currentOk) {
+    return { error: "Current password is incorrect." };
+  }
+
+  const newHash = await bcrypt.hash(next, 12);
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: newHash },
+    });
+  } catch {
+    return { error: "Failed to save new password. Please try again." };
+  }
+
+  return { success: true };
 }

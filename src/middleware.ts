@@ -3,7 +3,7 @@ import NextAuth from "next-auth";
 import { authConfig } from "../auth.config";
 
 const ADMIN_COOKIE = "fpm_admin_v2";
-const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
 function secret(): string {
   return process.env.ADMIN_SESSION_SECRET || process.env.AUTH_SECRET || "fallback-dev-secret-change-me";
@@ -34,7 +34,7 @@ async function verifyAdminToken(token: string | undefined): Promise<boolean> {
   for (let i = 0; i < sig.length; i++) diff |= sig.charCodeAt(i) ^ expected.charCodeAt(i);
   if (diff !== 0) return false;
   const age = Date.now() - Number(issued);
-  return age >= 0 && age < COOKIE_MAX_AGE_MS;
+  return age >= 0 && age < IDLE_TIMEOUT_MS;
 }
 
 // Auth.js handler for tenant/owner portal routes only.
