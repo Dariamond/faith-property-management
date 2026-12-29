@@ -2,6 +2,7 @@
 
 import { signIn } from "../../../auth";
 import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 export async function loginAction(
   _prev: { error?: string } | undefined,
@@ -9,12 +10,14 @@ export async function loginAction(
 ): Promise<{ error?: string }> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const redirectTo = String(formData.get("redirectTo") ?? "").trim() || "/post-login";
 
   try {
     await signIn("credentials", { email, password, redirect: false });
-  } catch {
+  } catch (err) {
+    if (isRedirectError(err)) throw err;
     return { error: "Invalid email or password. Please try again." };
   }
 
-  redirect("/post-login");
+  redirect(redirectTo);
 }

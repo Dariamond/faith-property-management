@@ -4,11 +4,14 @@ import { useActionState } from "react";
 import { loginAction } from "@/app/login/actions";
 import Link from "next/link";
 
-export function LoginForm() {
+export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, pending] = useActionState(loginAction, {});
 
   return (
     <form action={formAction} className="mt-6 space-y-3">
+      {redirectTo && (
+        <input type="hidden" name="redirectTo" value={redirectTo} />
+      )}
       <input
         name="email"
         type="email"
