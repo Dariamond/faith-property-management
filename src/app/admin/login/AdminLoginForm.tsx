@@ -8,7 +8,14 @@ export function AdminLoginForm() {
 
   return (
     <form action={formAction} className="mt-6 space-y-3">
-      <input type="hidden" name="email" value="admin@faithpmi.com" />
+      <input
+        name="email"
+        type="email"
+        required
+        defaultValue="admin@faithpmi.com"
+        placeholder="Email"
+        className="w-full rounded-[10px] border border-[#e2e7eb] px-3 py-3 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/20"
+      />
       <input
         name="password"
         type="password"

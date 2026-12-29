@@ -18,16 +18,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const email = String(credentials?.email ?? "").trim().toLowerCase();
         const password = String(credentials?.password ?? "");
         if (!email || !password) return null;
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user || !user.passwordHash || user.active === false) return null;
-        const ok = await bcrypt.compare(password, user.passwordHash);
-        if (!ok) return null;
-        return {
-          id: user.id,
-          name: user.name ?? user.email,
-          email: user.email,
-          role: user.role,
-        };
+        try {
+          const user = await prisma.user.findUnique({ where: { email } });
+          if (!user || !user.passwordHash) return null;
+          const ok = await bcrypt.compare(password, user.passwordHash);
+          if (!ok) return null;
+          return {
+            id: user.id,
+            name: user.name ?? user.email,
+            email: user.email,
+            role: user.role,
+          };
+        } catch (err) {
+          console.error("authorize error:", err);
+          return null;
+        }
       },
     }),
   ],
