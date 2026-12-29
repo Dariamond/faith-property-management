@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import NextAuth from "next-auth";
 import { authConfig } from "../auth.config";
 
-const ADMIN_COOKIE = "fpm_admin_v2";
-const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+import { ADMIN_COOKIE, IDLE_TIMEOUT_MS } from "@/lib/admin-cookie";
 
 function secret(): string {
   return process.env.ADMIN_SESSION_SECRET || process.env.AUTH_SECRET || "fallback-dev-secret-change-me";

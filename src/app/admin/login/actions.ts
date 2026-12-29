@@ -5,15 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma, isDbConfigured } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
-export const ADMIN_COOKIE = "fpm_admin_v2";
-
-/**
- * Session idle timeout: 2 hours.
- * The cookie itself is session-only (no maxAge), so the browser discards it
- * when all tabs are closed. On top of that we enforce a 2-hour idle limit so
- * a tab left open in the background also expires.
- */
-const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+import { ADMIN_COOKIE, IDLE_TIMEOUT_MS } from "@/lib/admin-cookie";
 
 function secret(): string {
   return (
