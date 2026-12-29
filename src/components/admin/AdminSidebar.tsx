@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { adminLogoutAction } from "@/app/admin/login/actions";
 import Icon from "@/components/Icon";
 
 const NAV = [
@@ -55,7 +55,7 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
         ← View website
       </Link>
       <button
-        onClick={() => signOut({ callbackUrl: "/login" })}
+        onClick={() => adminLogoutAction()}
         className="w-full rounded-[10px] bg-white/10 py-2 text-[13px] font-bold hover:bg-white/20"
       >
         Log out
