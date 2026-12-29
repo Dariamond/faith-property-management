@@ -1,7 +1,6 @@
 "use server";
 
 import { signIn } from "../../../auth";
-import { redirect } from "next/navigation";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 export async function loginAction(
@@ -13,11 +12,11 @@ export async function loginAction(
   const redirectTo = String(formData.get("redirectTo") ?? "").trim() || "/post-login";
 
   try {
-    await signIn("credentials", { email, password, redirect: false });
+    await signIn("credentials", { email, password, redirectTo });
   } catch (err) {
     if (isRedirectError(err)) throw err;
     return { error: "Invalid email or password. Please try again." };
   }
 
-  redirect(redirectTo);
+  return {};
 }
